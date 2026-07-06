@@ -1,28 +1,27 @@
-# src/masks.py
+from typing import Optional, Union
 
-def get_mask_card_number(card_number):
+def get_mask_card_number(card_number: Optional[Union[str, int]]) -> Optional[str]:
     if card_number is None:
         return None
-
-    clean_number = str(card_number).replace(" ", "").strip()
-
-    if not clean_number.isdigit() or len(clean_number) != 16:
+    cleaned_number = "".join(filter(str.isdigit, str(card_number)))
+    if len(cleaned_number) != 16:
         return None
+    return f"{cleaned_number[:4]}********{cleaned_number[-4:]}"
 
-    return f"{clean_number[:4]}********{clean_number[-4:]}"
 
-
-def get_mask_account(account_number):
+def get_mask_account(account_number: Optional[Union[str, int]]) -> Optional[str]:
     if account_number is None:
         return None
 
-    clean_number = str(account_number).replace(" ", "").strip()
+    cleaned_number = "".join(filter(str.isdigit, str(account_number)))
 
-    if not clean_number.isdigit():
+    if len(cleaned_number) < 9:
         return None
 
-    if len(clean_number) < 9:
-        return None
+    prefix = cleaned_number[:5]
+    suffix = cleaned_number[-4:]
 
-    # Важно: ровно 10 звёздочек, как хочет тест
-    return f"{clean_number[:5]}**********{clean_number[-4:]}"
+    # Ключевое изменение: тест ожидает ровно 10 звёздочек между префиксом и суффиксом
+    stars_count = 10
+
+    return prefix + ("*" * stars_count) + suffix
