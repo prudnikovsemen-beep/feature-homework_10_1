@@ -17,17 +17,18 @@
 =============================== tests coverage ===============================
 _____________________ coverage: platform win32, python 3.12.9-final-0 ________
 
-Name                           Stmts   Miss  Cover   Missing
+NName                           Stmts   Miss  Cover   Missing
 ------------------------------------------------------------
 src\__init__.py                    0      0   100%
+src\decorators\__init__.py         2      0   100%
+src\decorators\log.py             25      0   100%
 src\generators\__init__.py         2      0   100%
-src\generators\generators.py      13      0   100%
-src\masks.py                      16      0   100%
+src\generators\generators.py      14      0   100%
+src\masks.py                      18      3    83%   9, 15, 20
 src\processing.py                  5      0   100%
 src\widget.py                     36      5    86%   10, 25, 29, 34, 43
 ------------------------------------------------------------
-TOTAL                             72      5    93%
-
+TOTAL                            102      8    92%
 
 ```
 
@@ -86,10 +87,12 @@ my_project/
 │   ├── masks.py              # функции маскировки (карты, счета)
 │   ├── widget.py             # функции обработки полных данных (виджет)
 │   └── processing.py         # функции фильтрации и сортировки
-│   └──generators
-│         ├──__init__.py            # инициализация пакета
-│         └── generators.py         # генератор 
-│
+│   ├──generators
+│   │      ├──__init__.py      # инициализация пакета
+│   │      └── generators.py   # генератор 
+│   └── decorators
+│          ├──__init__.py      # инициализация пакета Декакратора
+│          └── log.py          # Декоратор
 └── tests/
     ├── __init__.py            # инициализация тестового пакета
     ├── conftest.py            # конфигурация для pytest
