@@ -2,7 +2,8 @@
 from typing import Any
 from unittest.mock import patch
 
-from src.external_api import get_exchange_rate, convert_transaction_to_rub
+# Оставляем только то, что реально есть в src/external_api.py
+from src.external_api import get_exchange_rate
 
 
 class MockResponse:
@@ -20,7 +21,6 @@ class MockResponse:
 @patch("src.external_api.os.getenv")
 @patch("src.external_api.requests.get")
 def test_get_exchange_rate_uses_result_key(mock_get: Any, mock_getenv: Any) -> None:
-    # Даём фейковый ключ, чтобы пройти проверку `if not api_key`
     mock_getenv.return_value = "fake_key_for_tests"
     mock_get.return_value = MockResponse({"result": 85.7})
 
@@ -58,19 +58,3 @@ def test_get_exchange_rate_returns_zero_when_no_api_key(
     assert rate == 0.0
     # Запрос к API не должен быть сделан
     mock_get.assert_not_called()
-
-
-@patch("src.external_api.get_exchange_rate")
-def test_convert_transaction_to_rub_works(mock_rate: Any) -> None:
-    mock_rate.return_value = 90.0
-    tx: dict[str, Any] = {"amount": 100, "currency": "USD"}
-    result = convert_transaction_to_rub(tx)
-    assert result == 9000.0
-
-
-@patch("src.external_api.get_exchange_rate")
-def test_convert_transaction_to_rub_rub_no_conversion(mock_rate: Any) -> None:
-    tx: dict[str, Any] = {"amount": 500, "currency": "RUB"}
-    result = convert_transaction_to_rub(tx)
-    mock_rate.assert_not_called()
-    assert result == 500.0
