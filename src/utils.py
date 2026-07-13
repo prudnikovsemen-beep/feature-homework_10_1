@@ -1,21 +1,20 @@
-# src/utils.py
 import json
+from pathlib import Path
 from typing import List, Dict, Any
 
 def read_operations(file_path: str) -> List[Dict[str, Any]]:
+    path = Path(file_path)
+    if not path.exists():
+        return []
+
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            # На всякий случай убедимся, что это список словарей
-            if isinstance(data, list):
-                return data
+        content = path.read_text(encoding="utf-8")
+        if not content.strip():
             return []
-    except FileNotFoundError:
-        # Файл не найден — возвращаем пустой список
+        data = json.loads(content)
+        # Если JSON валиден, но не список — тоже возвращаем пустой список
+        if isinstance(data, list):
+            return data
         return []
-    except json.JSONDecodeError:
-        # Невалидный JSON — тоже пустой список
-        return []
-    except Exception:
-        # Любая другая ошибка (права доступа и т.п.) — тоже безопасно
+    except (json.JSONDecodeError, OSError):
         return []
