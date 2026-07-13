@@ -1,28 +1,21 @@
+# src/utils.py
 import json
-from pathlib import Path
 from typing import List, Dict, Any
 
 def read_operations(file_path: str) -> List[Dict[str, Any]]:
-    """
-    Прочитать JSON-файл с операциями и вернуть список транзакций.
-
-    Если файл не найден, пуст, не является списком или содержит невалидный JSON,
-    возвращает пустой список.
-
-    :param file_path: путь к JSON-файлу.
-    :return: список словарей с данными транзакций.
-    """
-    path = Path(file_path)
-
-    if not path.is_file():
-        return []
-
     try:
-        content = path.read_text(encoding="utf-8")
-        if not content.strip():
+        with open(file_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            # На всякий случай убедимся, что это список словарей
+            if isinstance(data, list):
+                return data
             return []
-
-        data = json.loads(content)
-        return data if isinstance(data, list) else []
-    except (json.JSONDecodeError, OSError):
+    except FileNotFoundError:
+        # Файл не найден — возвращаем пустой список
+        return []
+    except json.JSONDecodeError:
+        # Невалидный JSON — тоже пустой список
+        return []
+    except Exception:
+        # Любая другая ошибка (права доступа и т.п.) — тоже безопасно
         return []

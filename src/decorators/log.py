@@ -1,9 +1,13 @@
+# src/decorators/log.py
 import functools
 import time
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, TypeVar
+
+# TypeVar нужен, чтобы сохранить тип возвращаемого значения функции при декорировании
+F = TypeVar("F", bound=Callable[..., Any])
 
 
-def log(filename: Optional[str] = None) -> Callable:
+def log(filename: Optional[str] = None) -> Callable[[F], F]:
     """
     Декоратор для логирования вызова функции.
 
@@ -17,7 +21,7 @@ def log(filename: Optional[str] = None) -> Callable:
     :return: декоратор.
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: F) -> F:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             start_time = time.perf_counter()
@@ -46,6 +50,7 @@ def log(filename: Optional[str] = None) -> Callable:
                 )
                 raise
 
-        return wrapper
+        return wrapper  # type: ignore[return-value]
 
     return decorator
+
