@@ -1,6 +1,7 @@
 import pytest
 from src.processing import filter_by_state, sort_by_date
 
+
 @pytest.mark.parametrize("state", ["EXECUTED", "CANCELED", "PENDING"])
 def test_filter_by_state(transactions, state):
     filtered = filter_by_state(transactions, state)

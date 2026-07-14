@@ -1,5 +1,6 @@
 from typing import Optional, Union
 
+
 def get_mask_card_number(card_number: Optional[Union[str, int]]) -> Optional[str]:
     if card_number is None:
         return None
