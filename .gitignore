@@ -21,6 +21,9 @@ wheels/
 *.egg
 MANIFEST
 
+# Project artifacts
+logs/
+
 # Virtual Environment
 venv/
 env/
@@ -50,3 +53,4 @@ ehthumbs.db
 Thumbs.db
 htmlcov/
 .coverage
+.env
