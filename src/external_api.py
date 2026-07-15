@@ -30,3 +30,9 @@ def get_exchange_rate(currency_code: str) -> float:
         return float(data.get("result", 0.0))
     except Exception:
         return 0.0
+
+def convert_transaction_to_rub(amount: float, currency_code: str) -> float:
+    rate = get_exchange_rate(currency_code)
+    if rate == 0.0:
+        return 0.0
+    return amount * rate
