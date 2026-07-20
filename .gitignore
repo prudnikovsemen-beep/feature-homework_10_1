@@ -54,3 +54,6 @@ Thumbs.db
 htmlcov/
 .coverage
 .env
+# Test data files
+transactions.csv
+transactions_excel.xlsx

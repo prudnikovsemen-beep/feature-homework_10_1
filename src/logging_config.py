@@ -1,5 +1,4 @@
 import logging
-import os
 from pathlib import Path
 
 LOGS_DIR = Path(__file__).resolve().parent.parent / "logs"
@@ -7,6 +6,7 @@ LOGS_DIR.mkdir(exist_ok=True)
 
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+
 
 def get_module_logger(module_name: str, log_filename: str) -> logging.Logger:
     """

@@ -1,7 +1,4 @@
 from unittest.mock import patch
-from pathlib import Path
-import pytest
-import json
 
 from src.utils import read_operations
 

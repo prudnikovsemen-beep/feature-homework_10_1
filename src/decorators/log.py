@@ -53,4 +53,3 @@ def log(filename: Optional[str] = None) -> Callable[[F], F]:
         return wrapper  # type: ignore[return-value]
 
     return decorator
-

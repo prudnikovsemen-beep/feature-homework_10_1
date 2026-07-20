@@ -1,5 +1,4 @@
 from unittest.mock import patch
-import pytest
 
 from src.external_api import get_exchange_rate, convert_transaction_to_rub
 

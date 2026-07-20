@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Final, List, Dict, Any, Optional
+from typing import Final, List, Dict, Any
 
 import logging
 
