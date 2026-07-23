@@ -169,7 +169,7 @@ my_project/
     ├── test_widget.py         # тесты для функций из widget.py
     ├── test_processing.py     # тесты для функций из processing.py
     ├── test_utils.py          # тесты для utils.py
-    └── test_external_api.py   # тесты для external_api.py
-    ├── test_file_reader.py    # тесты для file_reader.py (новое)
-    └── test_external_api.py   # тесты для external_api.py
+    ├── test_external_api.py   # тесты для external_api.py
+    └── test_file_reader.py    # тесты для file_reader.py (новое)
+
 
