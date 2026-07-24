@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 from typing import Final, List, Dict, Any, Optional
-
 import logging
 
 from .logging_config import get_module_logger
@@ -69,3 +68,43 @@ def some_util_function(value: int) -> int:
             exc_info=True,
         )
         raise
+
+
+def search_operations(transactions: List[Dict[str, Any]], query: str) -> List[Dict[str, Any]]:
+    """
+    Ищет операции по подстроке в description или category.
+    Регистр не учитывается.
+    """
+    query_lower = query.lower()
+    results = []
+
+    for tx in transactions:
+        desc = str(tx.get("description", ""))
+        category = str(tx.get("category", ""))
+
+        if query_lower in desc.lower() or query_lower in category.lower():
+            results.append(tx)
+
+    return results
+
+
+def count_by_category(transactions: List[Dict[str, Any]], category_filter: Optional[str] = None) -> Dict[str, int] | int:
+    """
+    Подсчитывает количество операций по категориям.
+
+    Если category_filter пустой — возвращает словарь {категория: количество}.
+    Если передан конкретный фильтр — возвращает просто число (количество для этой категории).
+    """
+    if category_filter:
+        count = 0
+        for tx in transactions:
+            if tx.get("category") == category_filter:
+                count += 1
+        return count
+
+    stats: Dict[str, int] = {}
+    for tx in transactions:
+        cat = tx.get("category", "Без категории")
+        stats[cat] = stats.get(cat, 0) + 1
+
+    return stats

@@ -1,7 +1,22 @@
 import os
 import requests
-from typing import Dict, Any
+from typing import Dict, Any, List
 
+
+def fetch_data() -> List[Dict[str, Any]]:
+    """
+    Имитация получения списка транзакций.
+    Эта функция ОБЯЗАТЕЛЬНА для работы main.py.
+    """
+    print("📡 Загрузка данных транзакций (имитация)...")
+    return [
+        {"id": 1, "category": "Продукты", "amount": 150.50, "currency": "RUB", "description": "Покупка в магазине у дома"},
+        {"id": 2, "category": "Транспорт", "amount": 80.00, "currency": "RUB", "description": "Проездной билет"},
+        {"id": 3, "category": "Продукты", "amount": 320.00, "currency": "RUB", "description": "Заказ продуктов онлайн"},
+        {"id": 4, "category": "Развлечения", "amount": 120.00, "currency": "USD", "description": "Билеты в кино"},
+        {"id": 5, "category": "ЖКХ", "amount": 4500.00, "currency": "RUB", "description": "Оплата коммунальных услуг"},
+        {"id": 6, "category": "Электроника", "amount": 500.00, "currency": "EUR", "description": "Наушники"},
+    ]
 def get_exchange_rate(currency_code: str) -> float:
     api_key = os.getenv("EXCHANGE_API_KEY")
     if not api_key:

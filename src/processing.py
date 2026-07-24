@@ -1,36 +1,31 @@
-from typing import Any
+from typing import List, Dict, Any
+from src.external_api import convert_transaction_to_rub
 
 
-def filter_by_state(
-    operations: list[dict[str, Any]],
-    state: str = "EXECUTED",
-) -> list[dict[str, Any]]:
+def process_data(raw_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
-    Фильтрует список операций по полю state.
-
-    :param operations: список словарей с данными об операциях
-    :param state: значение поля state для фильтрации (по умолчанию 'EXECUTED')
-    :return: новый список словарей, где state == state
+    Обрабатывает сырые данные: конвертирует суммы в рубли, если валюта отличается.
     """
-    return [op for op in operations if op.get("state") == state]
+    print("⚙️ Обработка данных (конвертация валют)...")
+    processed = []
 
+    for transaction in raw_data:
+        amount = transaction.get("amount", 0.0)
+        currency = transaction.get("currency", "RUB")
 
-def sort_by_date(
-    operations: list[dict[str, Any]],
-    reverse: bool = True,
-) -> list[dict[str, Any]]:
-    """
-    Сортирует список операций по дате (поле date).
+        final_amount = amount
 
-    Формат даты: ISO 8601 (например, '2019-07-03T18:35:29.512364').
-    Такие строки можно сортировать лексикографически.
+        # Если валюта не RUB, конвертируем
+        if currency != "RUB":
+            final_amount = convert_transaction_to_rub(amount, currency)
+            # Можно добавить лог: print(f"Конвертировано {amount} {currency} -> {final_amount} RUB")
 
-    :param operations: список словарей с данными об операциях
-    :param reverse: если True — сортировка по убыванию (сначала новые), иначе по возрастанию
-    :return: новый отсортированный список
-    """
-    return sorted(
-        operations,
-        key=lambda op: op.get("date", ""),
-        reverse=reverse,
-    )
+        # Создаем новую запись с уже обработанной суммой
+        processed_tx = transaction.copy()
+        processed_tx["amount"] = round(final_amount, 2)
+        processed_tx["original_currency"] = currency  # Сохраняем исходную валюту для истории
+
+        processed.append(processed_tx)
+
+    print(f"✅ Обработано {len(processed)} транзакций.")
+    return processed
