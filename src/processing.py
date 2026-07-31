@@ -1,36 +1,36 @@
-from typing import Any
+from typing import List, Dict, Any
+from src.external_api import convert_transaction_to_rub
 
 
-def filter_by_state(
-    operations: list[dict[str, Any]],
-    state: str = "EXECUTED",
-) -> list[dict[str, Any]]:
+def process_data(raw_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
-    Фильтрует список операций по полю state.
-
-    :param operations: список словарей с данными об операциях
-    :param state: значение поля state для фильтрации (по умолчанию 'EXECUTED')
-    :return: новый список словарей, где state == state
+    Обрабатывает сырые данные: конвертирует суммы в рубли, если валюта отличается.
+    Добавляет поле amount_rub с конвертированной суммой.
     """
-    return [op for op in operations if op.get("state") == state]
+    print("⚙️ Обработка данных (конвертация валют)...")
+    processed = []
 
+    for transaction in raw_data:
+        amount = transaction.get("amount", 0.0)
+        currency = transaction.get("currency", "RUB")
 
-def sort_by_date(
-    operations: list[dict[str, Any]],
-    reverse: bool = True,
-) -> list[dict[str, Any]]:
-    """
-    Сортирует список операций по дате (поле date).
+        if currency != "RUB":
+            final_amount = convert_transaction_to_rub(amount, currency)
+        else:
+            final_amount = amount
 
-    Формат даты: ISO 8601 (например, '2019-07-03T18:35:29.512364').
-    Такие строки можно сортировать лексикографически.
+        final_amount_rounded = round(final_amount, 2)
 
-    :param operations: список словарей с данными об операциях
-    :param reverse: если True — сортировка по убыванию (сначала новые), иначе по возрастанию
-    :return: новый отсортированный список
-    """
-    return sorted(
-        operations,
-        key=lambda op: op.get("date", ""),
-        reverse=reverse,
-    )
+        processed_tx = transaction.copy()
+
+        # Добавляем поле amount_rub — его ждут тесты
+        processed_tx["amount_rub"] = final_amount_rounded
+
+        # Оставляем твою логику с заменой amount и original_currency
+        processed_tx["amount"] = final_amount_rounded
+        processed_tx["original_currency"] = currency
+
+        processed.append(processed_tx)
+
+    print(f"✅ Обработано {len(processed)} транзакций.")
+    return processed

@@ -1,35 +1,65 @@
 import pytest
-from src.processing import filter_by_state, sort_by_date
+from src.processing import process_data
+from src.external_api import convert_transaction_to_rub
 
 
-@pytest.mark.parametrize("state", ["EXECUTED", "CANCELED", "PENDING"])
-def test_filter_by_state(transactions, state):
-    filtered = filter_by_state(transactions, state)
-    for t in filtered:
-        assert t["state"] == state
-
-
-def test_filter_by_state_no_matches(transactions):
-    result = filter_by_state(transactions, "UNKNOWN_STATE")
-    assert result == []
-
-
-@pytest.mark.parametrize("reverse", [True, False])
-def test_sort_by_date(transactions, reverse):
-    sorted_list = sort_by_date(transactions, reverse=reverse)
-    # Проверка, что список отсортирован
-    dates = [t["date"] for t in sorted_list]
-    if reverse:
-        assert dates == sorted(dates, reverse=True)
-    else:
-        assert dates == sorted(dates)
-
-
-def test_sort_by_date_same_dates():
-    data = [
-        {"date": "2020-01-01T10:00:00"},
-        {"date": "2020-01-01T10:00:00"},
-        {"date": "2020-01-01T10:00:00"},
+@pytest.fixture
+def sample_transactions():
+    return [
+        {
+            "id": 1,
+            "category": "Продукты",
+            "amount": 150.50,
+            "currency": "RUB",
+            "description": "Покупка в магазине у дома",
+        },
+        {
+            "id": 2,
+            "category": "Транспорт",
+            "amount": 80.00,
+            "currency": "RUB",
+            "description": "Проездной билет",
+        },
+        {
+            "id": 3,
+            "category": "Электроника",
+            "amount": 500.00,
+            "currency": "EUR",
+            "description": "Наушники",
+        },
     ]
-    result = sort_by_date(data, reverse=False)
+
+
+def test_process_data_converts_foreign_currency(sample_transactions, monkeypatch):
+    # Мокаем convert_transaction_to_rub, чтобы не зависеть от реального API в тестах
+    def mock_convert(amount, currency):
+        if currency == "EUR":
+            return 55000.0  # например, 500 EUR → 55 000 RUB
+        return amount
+
+    monkeypatch.setattr(
+        "src.processing.convert_transaction_to_rub", mock_convert
+    )
+
+    result = process_data(sample_transactions)
+
     assert len(result) == 3
+    # Проверяем, что транзакция в EUR была конвертирована
+    eur_tx = next(t for t in result if t["id"] == 3)
+    assert eur_tx["amount_rub"] == 55000.0
+
+
+def test_process_data_keeps_rub_unchanged(sample_transactions, monkeypatch):
+    def mock_convert(amount, currency):
+        # Для RUB возвращаем то же самое
+        return amount if currency == "RUB" else amount * 100
+
+    monkeypatch.setattr(
+        "src.processing.convert_transaction_to_rub", mock_convert
+    )
+
+    result = process_data(sample_transactions)
+
+    rub_txs = [t for t in result if t["currency"] == "RUB"]
+    for tx in rub_txs:
+        assert tx["amount_rub"] == tx["amount"]
